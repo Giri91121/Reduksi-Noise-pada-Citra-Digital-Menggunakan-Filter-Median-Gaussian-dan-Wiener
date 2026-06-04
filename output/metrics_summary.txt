@@ -1,0 +1,20 @@
+Citra          Noise        Metode                      MSE      PSNR       SNR
+===========================================================================
+MenaraPisa     Gaussian     Median (3×3)              368.6     22.47     16.82
+MenaraPisa     Gaussian     Gaussian (σ=1.5)          360.8     22.56     16.91
+MenaraPisa     Gaussian     Wiener (5×5)              296.4     23.41     17.77
+MenaraPisa     SaltPepper   Median (3×3)              203.1     25.05     19.41
+MenaraPisa     SaltPepper   Gaussian (σ=1.5)          409.9     22.00     16.36
+MenaraPisa     SaltPepper   Wiener (5×5)              529.9     20.89     15.24
+Candi          Gaussian     Median (3×3)              306.4     23.27     15.60
+Candi          Gaussian     Gaussian (σ=1.5)          262.2     23.94     16.28
+Candi          Gaussian     Wiener (5×5)              234.5     24.43     16.76
+Candi          SaltPepper   Median (3×3)              160.6     26.07     18.41
+Candi          SaltPepper   Gaussian (σ=1.5)          300.3     23.35     15.69
+Candi          SaltPepper   Wiener (5×5)              469.5     21.41     13.75
+Colosseum      Gaussian     Median (3×3)              353.1     22.65     17.18
+Colosseum      Gaussian     Gaussian (σ=1.5)          358.7     22.58     17.11
+Colosseum      Gaussian     Wiener (5×5)              307.1     23.26     17.78
+Colosseum      SaltPepper   Median (3×3)              193.3     25.27     19.79
+Colosseum      SaltPepper   Gaussian (σ=1.5)          415.2     21.95     16.47
+Colosseum      SaltPepper   Wiener (5×5)              560.3     20.65     15.17
