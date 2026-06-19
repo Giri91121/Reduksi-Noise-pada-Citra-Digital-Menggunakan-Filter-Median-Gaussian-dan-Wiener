@@ -1,13 +1,3 @@
-"""
-Proyek Visi Komputer: Reduksi Noise pada Citra Digital
-Menggunakan Filter Median, Gaussian, dan Wiener
-Tanpa OpenCV dan Tanpa Deep Learning
-
-Dependensi: numpy, scipy, matplotlib, Pillow
-Cara install: pip install numpy scipy matplotlib Pillow
-Cara jalankan: python main.py
-"""
-
 import numpy as np
 from scipy.signal import wiener
 import matplotlib.pyplot as plt
@@ -53,7 +43,7 @@ def add_salt_pepper_noise(img: np.ndarray, ratio: float = 0.07) -> np.ndarray:
 
 def median_filter(img: np.ndarray, k: int = 3) -> np.ndarray:
     """
-    Filter Median — implementasi manual (tanpa OpenCV).
+    Filter Median — implementasi manual.
     Efektif untuk Salt-and-Pepper noise.
     """
     pad = k // 2
@@ -74,8 +64,8 @@ def gaussian_kernel(size: int, sigma: float) -> np.ndarray:
 
 def convolve2d(img: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     """
-    Konvolusi 2D manual menggunakan NumPy (tanpa OpenCV).
-    Menggunakan padding refleksi dan kernel di-flip (konvolusi sejati).
+    Konvolusi 2D manual menggunakan NumPy.
+    Menggunakan padding refleksi dan kernel di-flip.
     """
     kh, kw = kernel.shape
     ph, pw = kh // 2, kw // 2
@@ -94,10 +84,10 @@ def gaussian_filter(img: np.ndarray, size: int = 5, sigma: float = 1.5) -> np.nd
 
 def wiener_filter(img: np.ndarray, k: int = 5) -> np.ndarray:
     """
-    Filter Wiener — filter adaptif via scipy.signal.wiener (bukan OpenCV).
+    Filter Wiener — filter adaptif via scipy.signal.wiener
     Menyesuaikan intensitas filtering berdasarkan variansi lokal.
     """
-    return wiener(img, mysize=k)
+    return wiener(img, mysize=k) # persamaannya tidak ada disini karena menggunakan fungsi bawaan dari scipy
 
 
 # ─────────────────────────────────────────────
