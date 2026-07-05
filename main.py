@@ -41,11 +41,7 @@ def add_salt_pepper_noise(img: np.ndarray, ratio: float = 0.07) -> np.ndarray:
 # 3. FILTER — Semua implementasi manual
 # ─────────────────────────────────────────────
 
-def median_filter(img: np.ndarray, k: int = 3) -> np.ndarray:
-    """
-    Filter Median — implementasi manual.
-    Efektif untuk Salt-and-Pepper noise.
-    """
+def median_filter(img, k=3):
     pad = k // 2
     h, w = img.shape
     padded = np.pad(img, pad, mode='reflect')
@@ -55,39 +51,55 @@ def median_filter(img: np.ndarray, k: int = 3) -> np.ndarray:
             result[i, j] = np.median(padded[i:i+k, j:j+k])
     return result
 
-def gaussian_kernel(size: int, sigma: float) -> np.ndarray:
-    """Buat kernel Gaussian 2D dari formula matematis."""
+
+def gaussian_kernel(size, sigma):
     ax = np.arange(-(size // 2), size // 2 + 1)
     xx, yy = np.meshgrid(ax, ax)
+    # Persamaan: h(x,y) = exp(-(x2+y2)/(2*sigma2)) / (2*pi*sigma2)
     k = np.exp(-(xx**2 + yy**2) / (2 * sigma**2))
-    return k / k.sum()  # normalisasi agar total bobot = 1
-
-def convolve2d(img: np.ndarray, kernel: np.ndarray) -> np.ndarray:
-    """
-    Konvolusi 2D manual menggunakan NumPy.
-    Menggunakan padding refleksi dan kernel di-flip.
-    """
+    return k / k.sum() # normalisasi agar total bobot = 1
+ 
+def convolve2d(img, kernel):
     kh, kw = kernel.shape
     ph, pw = kh // 2, kw // 2
-    padded = np.pad(img, ((ph, ph), (pw, pw)), mode='reflect')
-    flipped = kernel[::-1, ::-1]  # flip kernel untuk konvolusi sejati
+    padded = np.pad(img, ((ph,ph),(pw,pw)), mode='reflect')
+    flipped = kernel[::-1, ::-1] # flip kernel (konvolusi sejati)
     result = np.zeros_like(img, dtype=np.float64)
-    h, w = img.shape
-    for i in range(h):
-        for j in range(w):
-            result[i, j] = np.sum(padded[i:i+kh, j:j+kw] * flipped)
+    for i in range(img.shape[0]):
+        for j in range(img.shape[1]):
+            result[i,j] = np.sum(padded[i:i+kh, j:j+kw] * flipped)
     return result
-
-def gaussian_filter(img: np.ndarray, size: int = 5, sigma: float = 1.5) -> np.ndarray:
-    """Filter Gaussian — filter low-pass linear berbasis konvolusi."""
+ 
+def gaussian_filter(img, size=5, sigma=1.5):
     return convolve2d(img, gaussian_kernel(size, sigma))
 
-def wiener_filter(img: np.ndarray, k: int = 5) -> np.ndarray:
+def wiener_filter(img, k=5):
     """
-    Filter Wiener — filter adaptif via scipy.signal.wiener
-    Menyesuaikan intensitas filtering berdasarkan variansi lokal.
+    Filter Wiener manual. Persamaan per piksel:
+    g(x,y) = mu + ((sigma2 - N2) / sigma2) * (f(x,y) - mu)
     """
-    return wiener(img, mysize=k) # persamaannya tidak ada disini karena menggunakan fungsi bawaan dari scipy
+    pad = k // 2
+    h, w = img.shape
+    padded = np.pad(img, pad, mode='reflect')
+    
+    # -- Langkah 1: Hitung local mean (mu) dan local variance (sigma2) -
+    local_mean = np.zeros((h, w), dtype=np.float64)
+    local_var = np.zeros((h, w), dtype=np.float64)
+    for i in range(h):
+        for j in range(w):
+            window = padded[i:i+k, j:j+k] # window k x k
+    local_mean[i,j] = np.mean(window) # mu
+    local_var[i,j] = np.var(window) # sigma2
+    
+    # -- Langkah 2: Estimasi noise power (N2) -
+    N2 = np.mean(local_var) # rata-rata semua sigma2 di seluruh citra
+    
+    # -- Langkah 3: Terapkan persamaan Wiener -
+    # g = mu + ((sigma2 - N2) / sigma2) * (f - mu)
+    sigma2 = local_var
+    mu = local_mean
+    g = mu + ((sigma2 - N2) / np.maximum(sigma2, N2)) * (img - mu)
+    return np.clip(g, 0, 255)
 
 
 # ─────────────────────────────────────────────
